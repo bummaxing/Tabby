@@ -1,31 +1,46 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#91c8e5">
 <title>TABBY - Cat City</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;font-family:Arial;background:#91c8e5;touch-action:none}
-canvas{display:block}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91c8e5;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:1px 2px 3px #333}
-#top{display:flex;justify-content:space-between;padding:12px;font-weight:bold}
-.pill{background:#253b49dd;padding:10px 13px;border-radius:14px}
-#tip{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:#253b49dd;padding:9px;border-radius:12px;font-size:12px;white-space:nowrap}
-#joy{position:absolute;bottom:25px;left:20px;width:120px;height:120px;border:3px solid #ffffff99;border-radius:50%;background:#263b4555;pointer-events:auto}
-#nub{position:absolute;left:34px;top:34px;width:46px;height:46px;background:#ffffffbb;border-radius:50%;border:2px solid white}
-#buttons{position:absolute;right:15px;bottom:25px;display:grid;grid-template-columns:65px 65px;gap:9px;pointer-events:auto}
-button{border:0;cursor:pointer}
-.action{height:65px;border-radius:50%;background:#253b49dd;color:white;font-size:23px;border:2px solid #ffffff99;font-weight:bold}
+#top{display:flex;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 0;font-weight:bold}
+.pill{background:#253b49dd;padding:9px 13px;border-radius:14px;font-size:14px}
+#tip{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:#253b49dd;padding:8px 12px;border-radius:12px;font-size:12px;white-space:nowrap}
+#joy{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;width:116px;height:116px;border:3px solid #ffffff99;border-radius:50%;background:#263b4555;pointer-events:auto}
+#nub{position:absolute;left:32px;top:32px;width:46px;height:46px;background:#ffffffbb;border-radius:50%;border:2px solid white}
+#buttons{position:absolute;right:15px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:60px 60px;gap:8px;pointer-events:auto}
+button{border:0;cursor:pointer;touch-action:manipulation}
+.action{height:60px;border-radius:50%;background:#253b49dd;color:white;font-size:22px;border:2px solid #ffffff99;font-weight:bold}
 .action small{display:block;font-size:9px}
-#menu,#wardrobe{position:fixed;inset:0;background:#182d3aaa;display:flex;align-items:center;justify-content:center;padding:20px;pointer-events:auto}
-.panel{background:#f2e5c9;color:#34444b;border-radius:22px;padding:22px;text-align:center;width:100%;max-width:400px}
-h1{font-size:44px;color:#d7803f;margin:5px}
-.primary{background:#e78c42;color:white;padding:15px;border-radius:13px;font-size:17px;font-weight:bold;width:100%}
+#menu,#wardrobe{position:fixed;inset:0;background:#182d3acc;display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:auto;z-index:5;overflow:auto}
+.panel{background:#f2e5c9;color:#34444b;border-radius:22px;padding:20px;text-align:center;width:100%;max-width:430px;max-height:90dvh;overflow:auto}
+h1{font-size:46px;color:#d7803f;margin:5px}
+.primary{background:#e78c42;color:white;padding:14px;border-radius:13px;font-size:17px;font-weight:bold;width:100%}
 #wardrobe{display:none}
 #items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .item{padding:12px;background:white;border-radius:10px;color:#34444b;font-size:12px}
-#toast{position:absolute;bottom:165px;left:50%;transform:translateX(-50%);background:#253b49dd;padding:10px;border-radius:12px;opacity:0;white-space:nowrap}
+#toast{position:absolute;bottom:155px;left:50%;transform:translateX(-50%);background:#253b49dd;padding:10px 13px;border-radius:12px;opacity:0;white-space:nowrap;transition:opacity .2s;font-size:13px}
+#rotate{display:none;position:fixed;inset:0;background:#182d3a;color:white;z-index:10;align-items:center;justify-content:center;text-align:center;padding:30px}
+#rotate div{max-width:260px}
+#rotate strong{display:block;font-size:25px;margin:15px}
+@media(orientation:portrait) and (max-width:700px){
+ #rotate{display:flex}
+}
+@media(orientation:landscape){
+ #tip{top:55px}
+ #joy{width:100px;height:100px}
+ #nub{left:27px;top:27px}
+ #buttons{grid-template-columns:58px 58px}
+ .action{height:55px}
+}
 </style>
 </head>
 <body>
@@ -46,11 +61,19 @@ h1{font-size:44px;color:#d7803f;margin:5px}
  <div id="toast"></div>
 </div>
 
+<div id="rotate">
+ <div>
+  <div style="font-size:55px">📱 ↻</div>
+  <strong>Turn your phone sideways</strong>
+  TABBY is designed to be played in landscape mode.
+ </div>
+</div>
+
 <div id="menu">
  <div class="panel">
   <h1>TABBY</h1>
   <b>A little cat. A big city.</b>
-  <p>Explore a cosy little city. Climb rooftops, explore buildings and discover rare cosmetics.</p>
+  <p>Explore a cosy low-poly town. Climb rooftops, meet other cats, find secrets and collect rare cosmetics.</p>
   <p>Move with the joystick. Drag the screen to look around. Jump, climb and explore!</p>
   <button class="primary" id="start">START EXPLORING</button>
   <p><small>Early development version</small></p>
@@ -70,90 +93,103 @@ h1{font-size:44px;color:#d7803f;margin:5px}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-// BASIC GAME SETUP
+// ---------- GAME SETUP ----------
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c8e5);
+scene.fog=new THREE.Fog(0x91c8e5,48,125);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x91c8e5);
-scene.fog = new THREE.Fog(0x91c8e5,35,100);
-
-const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
-
-const renderer = new THREE.WebGLRenderer({
- antialias:false,
- powerPreference:'low-power'
-});
-
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x71845b,2));
-
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(-20,40,20);
+const sun=new THREE.DirectionalLight(0xfff1d5,2.1);
+sun.position.set(-25,45,25);
 scene.add(sun);
 
-const material = c => new THREE.MeshStandardMaterial({color:c,roughness:1});
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true});
+const grass=mat(0x83b96b),road=mat(0xb5b5a9),cream=mat(0xf0d7aa);
+const peach=mat(0xe5a27a),blue=mat(0x91b8d0),green=mat(0xa1c49a);
+const roof=mat(0x98645c),wood=mat(0x896044),white=mat(0xffffff);
+const dark=mat(0x39464c),gold=mat(0xf0c34e),stone=mat(0xb7ad9b);
+const pink=mat(0xe99b9b);
 
-const grass=material(0x83b96b);
-const road=material(0xb5b5a9);
-const cream=material(0xf0d7aa);
-const peach=material(0xe5a27a);
-const blue=material(0x91b8d0);
-const green=material(0xa1c49a);
-const roof=material(0x8d6260);
-const wood=material(0x896044);
-const white=material(0xffffff);
-const gold=material(0xf0c34e);
-
-// WORLD BUILDING
-
-function box(parent,x,y,z,w,h,d,mat){
- const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+function box(parent,x,y,z,w,h,d,m){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
  o.position.set(x,y,z);
  parent.add(o);
  return o;
 }
-
-function ball(parent,x,y,z,sx,sy,sz,mat){
- const o=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat);
+function ball(parent,x,y,z,sx,sy,sz,m,detail=1){
+ const o=new THREE.Mesh(new THREE.IcosahedronGeometry(1,detail),m);
  o.position.set(x,y,z);
  o.scale.set(sx,sy,sz);
  parent.add(o);
  return o;
 }
-
-box(scene,0,-.3,0,100,.5,100,grass);
-box(scene,0,-.02,0,12,.1,100,road);
-box(scene,0,-.02,0,100,.1,12,road);
-
-// Road markings
-
-for(let i=-42;i<45;i+=6){
- box(scene,i,.04,0,.12,.03,1.8,white);
- box(scene,0,.04,i,1.8,.03,.12,white);
+function cone(parent,x,y,z,r,h,m,n=5){
+ const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),m);
+ o.position.set(x,y,z);
+ parent.add(o);
+ return o;
 }
 
-// TREES
+// ---------- WORLD ----------
+box(scene,0,-.35,0,110,.5,110,grass);
 
-function tree(x,z){
+box(scene,0,-.02,0,13,.12,110,road);
+box(scene,0,-.02,0,110,.12,13,road);
+box(scene,0,.04,0,7,.03,110,stone);
+box(scene,0,.04,0,110,.03,7,stone);
+
+for(let i=-48;i<50;i+=6){
+ box(scene,i,.07,0,.13,.025,1.8,white);
+ box(scene,0,.07,i,1.8,.025,.13,white);
+}
+
+for(let x=-40;x<=40;x+=10){
+ for(let z=-40;z<=40;z+=10){
+  if(Math.abs(x)<9||Math.abs(z)<9)continue;
+  box(scene,x,.01,z,5,.08,5,mat(0x8cbd72));
+ }
+}
+
+// Trees
+const trees=[];
+function tree(x,z,scale=1){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.scale.setScalar(scale);
+ scene.add(g);
+ box(g,0,1,0,.45,2,.45,wood);
+ ball(g,0,2.5,0,1.15,1.35,1.15,mat(0x5e9c59));
+ ball(g,-.55,2.3,.2,.65,.75,.65,mat(0x70ad60));
+ ball(g,.5,2.8,-.1,.65,.8,.65,mat(0x4f8b50));
+ trees.push({x,z,r:1.1*scale});
+}
+[
+ [-15,-12],[15,-12],[-15,15],[15,15],[-28,5],[28,-5],
+ [-7,28],[8,-28],[-38,-18],[39,19],[-38,28],[38,-28],
+ [-27,-32],[27,32],[-4,38],[5,-39]
+].forEach((p,i)=>tree(p[0],p[1],i%3===0?1.2:1));
+
+// Flowers
+for(let i=0;i<45;i++){
+ const x=(Math.random()-.5)*85,z=(Math.random()-.5)*85;
+ if(Math.abs(x)<9||Math.abs(z)<9)continue;
  const g=new THREE.Group();
  g.position.set(x,0,z);
  scene.add(g);
- box(g,0,1,0,.5,2,.5,wood);
- ball(g,0,2.8,0,1.5,1.6,1.5,material(0x5e9c59));
+ ball(g,0,.22,0,.22,.3,.22,mat(i%2?0x5b9850:0x78a85c));
+ ball(g,0,.5,0,.13,.13,.13,mat([0xf0d15a,0xe78c9c,0xffffff][i%3]));
 }
 
-[
- [-15,-12],[15,-12],[-15,15],[15,15],
- [-28,5],[28,-5],[-7,28],[8,-28]
-].forEach(p=>tree(...p));
-
-// BUILDINGS
-
+// Buildings
 const buildings=[];
-
-function building(x,z,w,d,h,color){
+function building(x,z,w,d,h,color,roofColor=roof){
  const g=new THREE.Group();
  g.position.set(x,0,z);
  scene.add(g);
@@ -161,27 +197,31 @@ function building(x,z,w,d,h,color){
  box(g,0,h/2,0,w,h,d,color);
 
  const r=new THREE.Mesh(
-  new THREE.ConeGeometry(Math.max(w,d)*.78,3,4),
-  roof
+  new THREE.ConeGeometry(Math.max(w,d)*.77,3,4),
+  roofColor
  );
  r.rotation.y=Math.PI/4;
- r.position.y=h+0.5;
+ r.position.y=h+.5;
  g.add(r);
 
- // Windows
- for(let y=1.5;y<h-1;y+=2.3){
-  for(let xx=-w/2+1.3;xx<w/2-1;xx+=2.3){
-   box(g,xx,y,d/2+.05,1,1.1,.12,blue);
+ for(let y=1.5;y<h-1;y+=2.5){
+  for(let xx=-w/2+1.3;xx<w/2-1;xx+=2.5){
+   box(g,xx,y,d/2+.07,1.15,1.1,.12,dark);
+   box(g,xx,y,d/2+.15,.95,.9,.1,blue);
+   box(g,xx,y,d/2+.21,.07,1,.05,white);
+   box(g,xx,y,d/2+.21,1,.07,.05,white);
   }
  }
 
- // Door
- box(g,0,1,d/2+.08,1.2,2,.15,wood);
- box(g,0,2.15,d/2+.1,1.5,.15,.2,gold);
+ box(g,0,1,d/2+.09,1.25,2,.16,wood);
+ ball(g,.38,1,d/2+.2,.07,.07,.07,gold);
+ box(g,0,.12,d/2+.5,1.8,.24,.8,stone);
+ box(g,0,h+.12,0,w*.55,.22,d*.55,roofColor);
 
  buildings.push({
   x,z,w,d,h,
-  door:new THREE.Vector3(x,0,z+d/2+2)
+  door:new THREE.Vector3(x,0,z+d/2+2),
+  group:g
  });
 }
 
@@ -196,49 +236,243 @@ building(25,17,10,10,10,cream);
 building(-35,-2,8,10,8,peach);
 building(35,3,8,10,9,blue);
 
-// PARK
+// Fences
+function fence(x,z,length,rot=0){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.rotation.y=rot;
+ scene.add(g);
+ for(let i=0;i<=length;i+=1.5){
+  box(g,i,.55,0,.16,1.1,.16,wood);
+ }
+ box(g,length/2,.85,0,length,.15,.2,wood);
+ box(g,length/2,.3,0,length,.15,.2,wood);
+}
+fence(-16,9,9);
+fence(17,9,9);
+fence(-16,-9,9);
+fence(17,-9,9);
 
-box(scene,0,0,0,17,.2,17,material(0xd7c7a4));
-
+// Fountain
+box(scene,0,.02,0,18,.15,18,mat(0xd7c7a4));
 ball(scene,0,.3,0,2,.3,2,wood);
-ball(scene,0,.6,0,1.6,.2,1.6,material(0x65c9dc));
+ball(scene,0,.6,0,1.6,.2,1.6,mat(0x65c9dc));
 box(scene,0,1,0,.4,1,.4,cream);
 ball(scene,0,1.7,0,.5,.5,.5,blue);
 
-// CAT CHARACTER
+// Benches
+function bench(x,z,rot=0){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.rotation.y=rot;
+ scene.add(g);
+ box(g,0,.65,0,2,.18,.65,wood);
+ box(g,0,1.05,-.25,2,.8,.16,wood);
+ for(const xx of [-.75,.75])box(g,xx,.3,0,.15,.6,.15,dark);
+}
+bench(-5,6);
+bench(5,-6,Math.PI/2);
+bench(-6,-5);
+
+// Street lamps
+function lamp(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+ box(g,0,2,0,.15,4,.15,dark);
+ box(g,0,4,0,.8,.3,.8,gold);
+ ball(g,0,4.25,0,.35,.35,.35,mat(0xffe7a1));
+}
+[[-10,-10],[10,10],[-30,0],[30,0],[0,-30],[0,30]].forEach(p=>lamp(...p));
+
+
+// ==================================================
+// NEW LOW-POLY CAT MODEL
+// ==================================================
 
 const cat=new THREE.Group();
 scene.add(cat);
 
-const ginger=material(0xc98245);
+const ginger=mat(0xa96b3e);
+const gingerLight=mat(0xc58a54);
+const gingerDark=mat(0x75452f);
+const creamFur=mat(0xe8d6bd);
+const pawFur=mat(0xf0e5d5);
+const innerEar=mat(0xc9857d);
+const eyeMat=mat(0x27352d);
+const noseMat=mat(0x704b48);
+const whiskerMat=mat(0xd9c9b5);
 
-const body=ball(cat,0,.8,0,.55,.45,.8,ginger);
-const head=ball(cat,0,1.25,.55,.48,.45,.45,ginger);
+const catParts=[];
 
-for(const x of [-.3,.3]){
- const ear=new THREE.Mesh(
-  new THREE.ConeGeometry(.22,.55,4),ginger
+function catShape(x,y,z,sx,sy,sz,material,detail=0){
+ const mesh=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1,detail),
+  material
  );
- ear.position.set(x,1.6,.55);
- cat.add(ear);
-
- ball(cat,x,1.2,.94,.07,.08,.04,material(0x252525));
+ mesh.position.set(x,y,z);
+ mesh.scale.set(sx,sy,sz);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ cat.add(mesh);
+ catParts.push(mesh);
+ return mesh;
 }
 
-ball(cat,0,1.08,.98,.07,.05,.04,material(0xe89b9b));
+// Main body
+const body=catShape(0,.86,-.02,.53,.53,.91,ginger);
+body.rotation.x=-.08;
 
-const legs=[];
+// Hindquarters
+catShape(-.31,.69,-.35,.32,.43,.43,gingerLight);
+catShape(.31,.69,-.35,.32,.43,.43,gingerLight);
 
-for(const x of [-.32,.32]){
- for(const z of [-.45,.45]){
-  legs.push(box(cat,x,.4,z,.2,.5,.2,ginger));
+// Chest and shoulders
+const chest=catShape(0,.93,.49,.39,.48,.38,creamFur);
+catShape(0,1.03,.32,.43,.42,.39,ginger);
+
+// Back markings
+for(let i=0;i<4;i++){
+ const stripe=catShape(
+  0,.95+i*.055,-.52+i*.25,
+  .48-i*.035,.055,.075,
+  gingerDark
+ );
+ stripe.rotation.x=-.12;
+}
+
+// Neck
+catShape(0,1.19,.48,.34,.38,.34,gingerLight);
+
+// Head
+const head=catShape(0,1.52,.57,.43,.42,.43,ginger);
+
+// Cheeks
+catShape(-.24,1.38,.82,.23,.2,.18,gingerLight);
+catShape(.24,1.38,.82,.23,.2,.18,gingerLight);
+
+// Muzzle
+catShape(-.105,1.35,.98,.14,.12,.12,creamFur);
+catShape(.105,1.35,.98,.14,.12,.12,creamFur);
+catShape(0,1.42,1.075,.065,.05,.045,noseMat);
+
+// Eyes
+for(const side of [-1,1]){
+ catShape(side*.22,1.57,.945,.065,.085,.045,eyeMat);
+ catShape(side*.235,1.6,.982,.018,.025,.012,white);
+
+ const brow=catShape(side*.22,1.7,.91,.12,.035,.035,gingerDark);
+ brow.rotation.z=side*-.12;
+}
+
+// Pointed ears
+for(const side of [-1,1]){
+ const ear=cone(
+  cat,side*.29,1.98,.52,.205,.56,ginger,4
+ );
+ ear.rotation.z=side*-.17;
+ ear.rotation.x=-.08;
+ catParts.push(ear);
+
+ const inner=cone(
+  cat,side*.29,1.96,.69,.105,.34,innerEar,4
+ );
+ inner.rotation.z=side*-.17;
+ inner.rotation.x=-.08;
+}
+
+// Whiskers
+for(const side of [-1,1]){
+ for(let i=0;i<3;i++){
+  const w=box(
+   cat,side*.35,1.36-i*.065,1.01,
+   .32,.012,.012,whiskerMat
+  );
+  w.rotation.y=side*.15;
  }
 }
 
-const tail=ball(cat,0,.85,-.9,.13,.13,.7,ginger);
+// Four legs and paws
+const legs=[];
 
-// COSMETICS
+for(const side of [-1,1]){
+ for(const front of [false,true]){
+  const x=side*(front?.29:.34);
+  const z=front?.43:-.52;
+  const pivot=new THREE.Group();
 
+  pivot.position.set(x,.59,z);
+  cat.add(pivot);
+
+  const leg=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(1,0),
+   ginger
+  );
+  leg.position.set(0,-.2,0);
+  leg.scale.set(.16,.36,.17);
+  leg.castShadow=true;
+  pivot.add(leg);
+
+  const paw=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(1,0),
+   pawFur
+  );
+  paw.position.set(0,-.43,.045);
+  paw.scale.set(.19,.13,.23);
+  paw.castShadow=true;
+  pivot.add(paw);
+
+  legs.push(pivot);
+ }
+}
+
+// Curved segmented tail
+const tailGroup=new THREE.Group();
+tailGroup.position.set(0,1.0,-.76);
+cat.add(tailGroup);
+
+function tailSegment(x,y,z,sx,sy,sz,material){
+ const o=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1,0),
+  material
+ );
+ o.position.set(x,y,z);
+ o.scale.set(sx,sy,sz);
+ o.castShadow=true;
+ tailGroup.add(o);
+ return o;
+}
+
+tailSegment(0,0,-.08,.19,.19,.22,ginger);
+const tail=tailSegment(-.08,-.08,-.32,.17,.17,.27,ginger);
+tailSegment(-.24,-.19,-.51,.16,.16,.26,gingerLight);
+tailSegment(-.43,-.17,-.65,.15,.15,.23,gingerLight);
+tailSegment(-.57,-.04,-.76,.16,.16,.20,creamFur);
+tailSegment(-.65,.08,-.81,.13,.13,.16,pawFur);
+
+// Tail stripes
+for(let i=0;i<3;i++){
+ const stripe=tailSegment(
+  -.12-i*.15,
+  -.09-i*.025,
+  -.28-i*.13,
+  .175-i*.012,.055,.055,
+  gingerDark
+ );
+ stripe.rotation.z=-.25;
+}
+
+// Back fur tufts
+for(let i=0;i<3;i++){
+ const tuft=cone(
+  cat,0,1.34-i*.09,-.12-i*.19,
+  .13,.28,gingerLight,4
+ );
+ tuft.rotation.x=-Math.PI/2;
+}
+
+
+// ---------- COSMETICS ----------
 const cosmetics=[
  {name:'Daisy Crown',type:'hat',rarity:'Common',color:0xf2d45c},
  {name:'Top Hat',type:'hat',rarity:'Uncommon',color:0x333743},
@@ -250,9 +484,10 @@ const cosmetics=[
  {name:'Golden Spark',type:'fur',rarity:'Legendary',color:0xe9b93f}
 ];
 
-let found=new Set(
- JSON.parse(localStorage.getItem('tabbyFound')||'[]')
-);
+let found=new Set();
+try{
+ found=new Set(JSON.parse(localStorage.getItem('tabbyFound')||'[]'));
+}catch(e){}
 
 let hatObject=null;
 
@@ -261,34 +496,46 @@ function toast(t){
  el.textContent=t;
  el.style.opacity=1;
  clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.style.opacity=0,2000);
+ window.toastTimer=setTimeout(()=>el.style.opacity=0,2100);
 }
 
 function wear(item){
  if(item.type==='fur'){
-  const m=material(item.color);
-  cat.traverse(o=>{
-   if(o.isMesh && o!==hatObject) o.material=m;
+  const m=mat(item.color);
+  catParts.forEach(o=>o.material=m);
+  legs.forEach(p=>{
+   p.children.forEach(o=>{
+    if(o.isMesh)o.material=m;
+   });
   });
+  // Keep eyes, nose, inner ears and paws their original colours.
+  // The main fur recolour is applied to the body and limbs.
   document.getElementById('fur').textContent=item.name;
  }else{
   if(hatObject)cat.remove(hatObject);
 
   hatObject=new THREE.Group();
-  const m=material(item.color);
+  const m=mat(item.color);
 
-  box(hatObject,0,.15,0,.65,.3,.65,m);
-  box(hatObject,0,.38,0,.35,.2,.35,m);
+  if(item.name==='Daisy Crown'){
+   for(let i=0;i<7;i++){
+    const a=i*Math.PI*2/7;
+    ball(hatObject,Math.cos(a)*.32,.1,Math.sin(a)*.25,.13,.13,.13,mat(0xffe46b));
+   }
+   ball(hatObject,0,.12,0,.16,.12,.16,mat(0xe58b55));
+  }else{
+   box(hatObject,0,.05,0,.7,.13,.7,m);
+   box(hatObject,0,.32,0,.42,.5,.42,m);
+  }
 
-  hatObject.position.set(0,1.65,.5);
+  hatObject.position.set(0,1.7,.55);
   cat.add(hatObject);
  }
-
  toast('Wearing '+item.name);
 }
 
-// COLLECTIBLES
 
+// ---------- COLLECTIBLES ----------
 const pickups=[];
 const locations=[
  [-17,-8],[-2,-27],[18,-10],[29,9],
@@ -300,10 +547,10 @@ locations.forEach((p,i)=>{
  g.position.set(p[0],.8,p[1]);
  scene.add(g);
 
- ball(g,0,0,0,.4,.4,.4,material(cosmetics[i].color));
+ ball(g,0,0,0,.35,.35,.35,mat(cosmetics[i].color));
 
  const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(.6,.07,5,12),
+  new THREE.TorusGeometry(.55,.065,5,12),
   gold
  );
  ring.rotation.x=Math.PI/2;
@@ -311,7 +558,6 @@ locations.forEach((p,i)=>{
 
  const collected=found.has(i);
  g.visible=!collected;
-
  pickups.push({g,i,collected});
 });
 
@@ -320,8 +566,39 @@ function updateCount(){
 }
 updateCount();
 
-// WARDROBE
 
+// ---------- OTHER CATS ----------
+const roamingCats=[];
+
+function makeNPC(x,z,color){
+ const g=new THREE.Group();
+ scene.add(g);
+ g.position.set(x,0,z);
+
+ const m=mat(color);
+ ball(g,0,.65,0,.4,.32,.58,m);
+ ball(g,0,1.05,.35,.34,.32,.34,m);
+
+ for(const sx of [-.22,.22]){
+  cone(g,sx,1.36,.35,.13,.32,m,4);
+  ball(g,sx*.6,1.05,.65,.045,.055,.035,dark);
+ }
+
+ const tail=ball(g,0,.7,-.62,.1,.1,.4,m);
+ roamingCats.push({
+  g,tail,
+  phase:Math.random()*6,
+  speed:.5+Math.random()*.5
+ });
+}
+
+makeNPC(-12,5,0x777d88);
+makeNPC(12,-5,0xd4d0c4);
+makeNPC(-30,12,0x343844);
+makeNPC(28,-25,0xe5a36f);
+
+
+// ---------- WARDROBE ----------
 function openWardrobe(){
  const items=document.getElementById('items');
  items.innerHTML='';
@@ -329,15 +606,10 @@ function openWardrobe(){
  cosmetics.forEach((item,i)=>{
   const el=document.createElement('div');
   el.className='item';
-
-  el.innerHTML='<b>'+item.name+'</b><br>'+
-   item.rarity+'<br>'+
+  el.innerHTML='<b>'+item.name+'</b><br>'+item.rarity+'<br>'+
    (found.has(i)?'Unlocked - tap to wear':'🔒 Locked');
 
-  if(found.has(i)){
-   el.onclick=()=>wear(item);
-  }
-
+  if(found.has(i))el.onclick=()=>wear(item);
   items.appendChild(el);
  });
 
@@ -349,10 +621,9 @@ document.getElementById('close').onclick=()=>{
  document.getElementById('wardrobe').style.display='none';
 };
 
-// TOUCH CONTROLS
 
-let joyX=0,joyY=0;
-let dragging=false;
+// ---------- TOUCH CONTROLS ----------
+let joyX=0,joyY=0,dragging=false;
 let lookX=0,lookY=0;
 let yaw=0,pitch=.2;
 
@@ -374,9 +645,14 @@ function moveJoy(e){
  let dx=e.clientX-(r.left+r.width/2);
  let dy=e.clientY-(r.top+r.height/2);
  const n=Math.hypot(dx,dy);
- if(n>42){dx=dx/n*42;dy=dy/n*42}
- joyX=dx/42;
- joyY=dy/42;
+
+ if(n>40){
+  dx=dx/n*40;
+  dy=dy/n*40;
+ }
+
+ joyX=dx/40;
+ joyY=dy/40;
  nub.style.transform=`translate(${dx}px,${dy}px)`;
 }
 
@@ -389,10 +665,8 @@ function stopJoy(){
 joy.addEventListener('pointerup',stopJoy);
 joy.addEventListener('pointercancel',stopJoy);
 
-// CAMERA LOOK
-
 renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.clientX>145 && e.clientX<innerWidth-145){
+ if(e.clientX>125&&e.clientX<innerWidth-125){
   lookX=e.clientX;
   lookY=e.clientY;
   window.looking=true;
@@ -402,7 +676,10 @@ renderer.domElement.addEventListener('pointerdown',e=>{
 renderer.domElement.addEventListener('pointermove',e=>{
  if(window.looking){
   yaw-=(e.clientX-lookX)*.006;
-  pitch=Math.max(-.1,Math.min(.65,pitch+(e.clientY-lookY)*.003));
+  pitch=THREE.MathUtils.clamp(
+   pitch+(e.clientY-lookY)*.003,
+   -.1,.7
+  );
   lookX=e.clientX;
   lookY=e.clientY;
  }
@@ -410,84 +687,154 @@ renderer.domElement.addEventListener('pointermove',e=>{
 
 addEventListener('pointerup',()=>window.looking=false);
 
-// JUMP AND CLIMB
 
-let velocity=0;
-let climbing=false;
-let onGround=true;
+// ---------- JUMPING AND CLIMBING ----------
+let velocity=0,onGround=true,climbing=false;
+let climbTarget=null;
 
 document.getElementById('jump').onclick=()=>{
- if(onGround || climbing){
-  velocity=6.5;
+ if(onGround||climbing){
+  velocity=7;
   onGround=false;
   climbing=false;
+  climbTarget=null;
  }
 };
 
 document.getElementById('climb').onclick=()=>{
- climbing=!climbing;
- toast(climbing?'Climbing mode enabled':'Climbing stopped');
+ let nearest=null,dist=999;
+
+ buildings.forEach(b=>{
+  const d=Math.hypot(
+   cat.position.x-b.x,
+   cat.position.z-b.z
+  );
+  if(d<dist){
+   dist=d;
+   nearest=b;
+  }
+ });
+
+ if(climbing){
+  climbing=false;
+  climbTarget=null;
+  toast('Climbing stopped');
+  return;
+ }
+
+ if(nearest&&dist<12){
+  climbTarget=nearest;
+  climbing=true;
+  velocity=0;
+  toast('Climbing to rooftop!');
+ }else{
+  toast('Get closer to a building to climb');
+ }
 };
 
-// BUILDING INTERIORS
 
-let inside=false;
-let interior=null;
+// ---------- COLLISION ----------
+function blocked(x,z,y){
+ if(y>1.5)return false;
+
+ for(const b of buildings){
+  if(
+   Math.abs(x-b.x)<b.w/2+.45&&
+   Math.abs(z-b.z)<b.d/2+.45
+  )return true;
+ }
+
+ for(const t of trees){
+  if(Math.hypot(x-t.x,z-t.z)<t.r+.35)return true;
+ }
+
+ return false;
+}
+
+function moveCat(dx,dz){
+ const nx=cat.position.x+dx;
+ const nz=cat.position.z+dz;
+
+ if(!blocked(nx,cat.position.z,cat.position.y)){
+  cat.position.x=nx;
+ }
+
+ if(!blocked(cat.position.x,nz,cat.position.y)){
+  cat.position.z=nz;
+ }
+}
+
+
+// ---------- BUILDING INTERIORS ----------
+let inside=false,interior=null;
+let previousPosition=new THREE.Vector3();
 
 document.getElementById('enter').onclick=()=>{
  if(inside){
   inside=false;
   if(interior)scene.remove(interior);
-  cat.position.set(0,0,9);
+  cat.position.copy(previousPosition);
   toast('Back outside');
   return;
  }
 
- let nearest=null;
- let distance=999;
+ let nearest=null,dist=999;
 
  buildings.forEach(b=>{
   const d=cat.position.distanceTo(b.door);
-  if(d<distance){distance=d;nearest=b}
+  if(d<dist){
+   dist=d;
+   nearest=b;
+  }
  });
 
- if(distance>5){
+ if(dist>5){
   toast('Get closer to a front door');
   return;
  }
 
+ previousPosition.copy(cat.position);
  inside=true;
  interior=new THREE.Group();
  scene.add(interior);
 
  box(interior,0,-.3,0,16,.5,16,cream);
-
  box(interior,0,2,-8,16,4,.4,peach);
  box(interior,0,2,8,16,4,.4,peach);
  box(interior,-8,2,0,.4,4,16,peach);
  box(interior,8,2,0,.4,4,16,peach);
-
  box(interior,0,.6,-3,3,1.2,1.5,wood);
  box(interior,4,.5,2,1,1,1,gold);
+ box(interior,-4,.5,2,1,.5,1,blue);
+ ball(interior,0,2.7,-7.5,.4,.4,.4,gold);
 
  cat.position.set(0,0,0);
-
+ yaw=0;
  toast('Welcome inside!');
 };
 
-// START GAME
 
+// ---------- START ----------
 let started=false;
 
-document.getElementById('start').onclick=()=>{
+document.getElementById('start').onclick=async()=>{
  document.getElementById('menu').style.display='none';
  started=true;
+
+ try{
+  if(screen.orientation?.lock){
+   await screen.orientation.lock('landscape');
+  }
+ }catch(e){}
+
  toast('Welcome to Tabby City!');
 };
 
-// GAME LOOP
 
+// ---------- GAME LOOP ----------
 const clock=new THREE.Clock();
+const cameraTarget=new THREE.Vector3();
+const lookTarget=new THREE.Vector3();
 
 function animate(){
  requestAnimationFrame(animate);
@@ -496,11 +843,9 @@ function animate(){
  const t=clock.elapsedTime;
 
  if(started){
-
   const forward=new THREE.Vector3(
    -Math.sin(yaw),0,-Math.cos(yaw)
   );
-
   const right=new THREE.Vector3(
    Math.cos(yaw),0,-Math.sin(yaw)
   );
@@ -509,19 +854,40 @@ function animate(){
    .addScaledVector(forward,-joyY)
    .addScaledVector(right,joyX);
 
+  const moving=move.lengthSq()>.01;
   if(move.length()>1)move.normalize();
 
-  cat.position.addScaledVector(move,6*dt);
+  const speed=joyY<-.2?8:5.5;
 
-  if(move.lengthSq()>.01){
+  if(!inside&&!climbing&&moving){
+   moveCat(move.x*speed*dt,move.z*speed*dt);
+  }
+
+  if(moving&&!climbing){
    cat.rotation.y=Math.atan2(move.x,move.z);
   }
 
-  if(climbing){
-   cat.position.y+=3*dt;
-   if(cat.position.y>8)climbing=false;
+  if(climbing&&climbTarget){
+   const b=climbTarget;
+   const dx=b.x-cat.position.x;
+   const dz=b.z-cat.position.z;
+   const dist=Math.hypot(dx,dz);
+
+   if(dist>1.5){
+    cat.position.x+=dx/dist*2.5*dt;
+    cat.position.z+=dz/dist*2.5*dt;
+   }else{
+    cat.position.y+=4*dt;
+
+    if(cat.position.y>=b.h+1.3){
+     cat.position.y=b.h+1.3;
+     climbing=false;
+     onGround=true;
+     toast('Rooftop reached!');
+    }
+   }
   }else{
-   velocity-=15*dt;
+   velocity-=17*dt;
    cat.position.y+=velocity*dt;
 
    if(cat.position.y<=0){
@@ -531,28 +897,47 @@ function animate(){
    }
   }
 
-  cat.position.x=THREE.MathUtils.clamp(cat.position.x,-44,44);
-  cat.position.z=THREE.MathUtils.clamp(cat.position.z,-44,44);
+  cat.position.x=THREE.MathUtils.clamp(cat.position.x,-49,49);
+  cat.position.z=THREE.MathUtils.clamp(cat.position.z,-49,49);
 
-  const target=new THREE.Vector3(
-   cat.position.x+Math.sin(yaw)*10,
-   cat.position.y+4+pitch*6,
-   cat.position.z+Math.cos(yaw)*10
-  );
-
-  camera.position.lerp(target,.12);
-  camera.lookAt(cat.position.x,cat.position.y+1,cat.position.z);
-
-  tail.rotation.x=Math.sin(t*5)*.4+.5;
+  // Cat walking animation
+  const walk=moving?1:0;
 
   legs.forEach((l,i)=>{
-   l.position.y=.4+Math.sin(t*9+i*Math.PI)*.08;
+   l.rotation.x=Math.sin(t*11+i*Math.PI)*.55*walk;
   });
 
+  tailGroup.rotation.x=Math.sin(t*3)*.2;
+  tailGroup.rotation.z=Math.sin(t*2)*.3;
+  head.rotation.y=Math.sin(t*1.5)*.04;
+
+  // Follow camera
+  const distance=inside?7:9;
+
+  cameraTarget.set(
+   cat.position.x+Math.sin(yaw)*distance,
+   cat.position.y+3.2+pitch*5,
+   cat.position.z+Math.cos(yaw)*distance
+  );
+
+  camera.position.lerp(
+   cameraTarget,
+   1-Math.pow(.001,dt)
+  );
+
+  lookTarget.set(
+   cat.position.x,
+   cat.position.y+1,
+   cat.position.z
+  );
+
+  camera.lookAt(lookTarget);
+
+  // Collectibles
   pickups.forEach(p=>{
    if(p.collected)return;
 
-   p.g.rotation.y+=dt;
+   p.g.rotation.y+=dt*1.3;
    p.g.position.y=.8+Math.sin(t*2+p.i)*.15;
 
    if(cat.position.distanceTo(p.g.position)<1.5){
@@ -560,10 +945,12 @@ function animate(){
     p.g.visible=false;
     found.add(p.i);
 
-    localStorage.setItem(
-     'tabbyFound',
-     JSON.stringify([...found])
-    );
+    try{
+     localStorage.setItem(
+      'tabbyFound',
+      JSON.stringify([...found])
+     );
+    }catch(e){}
 
     updateCount();
 
@@ -572,6 +959,18 @@ function animate(){
     wear(item);
    }
   });
+
+  // Roaming cats
+  roamingCats.forEach(n=>{
+   n.phase+=dt*n.speed;
+   n.g.position.x+=Math.sin(n.phase)*dt*.5;
+   n.g.position.z+=Math.cos(n.phase*.7)*dt*.5;
+   n.g.rotation.y=Math.atan2(
+    Math.sin(n.phase),
+    Math.cos(n.phase*.7)
+   );
+   n.tail.rotation.x=Math.sin(t*3+n.phase)*.3;
+  });
  }
 
  renderer.render(scene,camera);
@@ -579,15 +978,19 @@ function animate(){
 
 animate();
 
-// RESIZE
 
-addEventListener('resize',()=>{
+// ---------- RESIZE ----------
+function resize(){
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));
-});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+}
 
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>{
+ setTimeout(resize,200);
+});
 </script>
 </body>
 </html>
